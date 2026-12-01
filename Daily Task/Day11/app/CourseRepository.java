@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,10 +12,13 @@ public class CourseRepository {
         if (course == null) {
             throw new IllegalArgumentException("Course cannot be null.");
         }
+
         if (courses.containsKey(course.getCourseId())) {
             throw new IllegalArgumentException(
-                    "A course with ID " + course.getCourseId() + " already exists.");
+                "A course with ID " + course.getCourseId() + " already exists."
+            );
         }
+
         courses.put(course.getCourseId(), course);
     }
 
@@ -23,7 +27,9 @@ public class CourseRepository {
     }
 
     public List<Course> getAllCourses() {
-        return new ArrayList<>(courses.values());
+        return Collections.unmodifiableList(
+            new ArrayList<>(courses.values())
+        );
     }
 
     public boolean deleteCourseById(int courseId) {
