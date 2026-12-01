@@ -12,25 +12,28 @@ public class RecruitmentService {
     private final List<Candidate> candidates = new ArrayList<>();
     private final List<Application> applications = new ArrayList<>();
 
-    // LinkedHashSet prevents duplicate candidate-job pairs
-    // and preserves insertion order.
+    // Prevents duplicate candidate-job applications.
     private final Set<String> applicationKeys = new LinkedHashSet<>();
 
-    // ArrayDeque provides FIFO recruiter review.
+    // FIFO recruiter review queue.
     private final Queue<Integer> reviewQueue = new ArrayDeque<>();
 
     private int nextApplicationId = 1;
 
     public RecruitmentService() {
+
         jobs.add(new Job(101, "Java Developer",
                 "Engineering", "Java, SQL", 2));
+
         jobs.add(new Job(102, "Backend Developer",
                 "Engineering", "Java, REST API", 1));
+
         jobs.add(new Job(103, "Data Analyst",
                 "Analytics", "SQL, Python", 2));
     }
 
     public void showJobs() {
+
         System.out.println("\n--- Available Jobs ---");
 
         for (Job job : jobs) {
@@ -41,6 +44,7 @@ public class RecruitmentService {
     }
 
     public void showCandidates() {
+
         System.out.println("\n--- Registered Candidates ---");
 
         if (candidates.isEmpty()) {
@@ -54,6 +58,12 @@ public class RecruitmentService {
     }
 
     public void registerCandidate(Candidate candidate) {
+
+        if (candidate == null) {
+            throw new IllegalArgumentException(
+                    "Candidate cannot be null.");
+        }
+
         candidates.add(candidate);
         System.out.println("Candidate registered successfully.");
     }
@@ -106,6 +116,7 @@ public class RecruitmentService {
     }
 
     public void showApplications() {
+
         System.out.println("\n--- Applications ---");
 
         if (applications.isEmpty()) {
@@ -118,28 +129,70 @@ public class RecruitmentService {
         }
     }
 
+    // FR7: Candidate-specific application status tracking.
+    public void showApplicationStatus(int candidateId) {
+
+        boolean found = false;
+
+        System.out.println("\n--- Your Application Status ---");
+
+        for (Application application : applications) {
+
+            if (application.getCandidate().getId() == candidateId) {
+
+                System.out.println("Application ID: "
+                        + application.getId());
+
+                System.out.println("Job: "
+                        + application.getJob().getTitle());
+
+                System.out.println("Current Stage: "
+                        + application.getStage());
+
+                System.out.println("Applied Date: "
+                        + application.getAppliedDate());
+
+                System.out.println("------------------------------");
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println(
+                    "No applications found for Candidate ID: "
+                    + candidateId);
+        }
+    }
+
     public void moveApplication(int applicationId,
                                 Application.Stage newStage)
             throws InvalidApplicationException {
 
         for (Application application : applications) {
+
             if (application.getId() == applicationId) {
+
                 Application.Stage current = application.getStage();
 
                 if (current == Application.Stage.REJECTED
                         || current == Application.Stage.WITHDRAWN
                         || current == Application.Stage.OFFER) {
+
                     throw new InvalidApplicationException(
                             "This application is in a final stage.");
                 }
 
-                if (newStage == Application.Stage.APPLIED
+                if (newStage == null
+                        || newStage == Application.Stage.APPLIED
                         || newStage == Application.Stage.WITHDRAWN) {
+
                     throw new InvalidApplicationException(
                             "This stage change is not allowed here.");
                 }
 
                 application.setStage(newStage);
+
                 System.out.println("Application stage updated.");
                 return;
             }
@@ -150,6 +203,7 @@ public class RecruitmentService {
     }
 
     public void processNextReview() {
+
         Integer id = reviewQueue.poll();
 
         if (id == null) {
@@ -163,19 +217,20 @@ public class RecruitmentService {
     public void withdrawApplication(int applicationId)
             throws InvalidApplicationException {
 
-        Iterator<Application> iterator = applications.iterator();
-
-        while (iterator.hasNext()) {
-            Application application = iterator.next();
+        for (Application application : applications) {
 
             if (application.getId() == applicationId) {
+
                 if (application.getStage() == Application.Stage.OFFER
-                        || application.getStage() == Application.Stage.REJECTED) {
+                        || application.getStage() == Application.Stage.REJECTED
+                        || application.getStage() == Application.Stage.WITHDRAWN) {
+
                     throw new InvalidApplicationException(
                             "Cannot withdraw a finalized application.");
                 }
 
                 application.setStage(Application.Stage.WITHDRAWN);
+
                 applicationKeys.remove(
                         application.getCandidate().getId()
                         + "-" + application.getJob().getId());
@@ -189,40 +244,79 @@ public class RecruitmentService {
                 "Application not found.");
     }
 
+    // FR8: Job-wise hiring funnel analytics.
     public void showHiringReport() {
-        Map<Application.Stage, Integer> counts =
-                new EnumMap<>(Application.Stage.class);
 
-        for (Application.Stage stage : Application.Stage.values()) {
-            counts.put(stage, 0);
+        System.out.println(
+                "\n========== HIRING FUNNEL ANALYTICS ==========");
+
+        if (applications.isEmpty()) {
+            System.out.println(
+                    "No applications available for analytics.");
+            return;
         }
 
-        for (Application application : applications) {
-            counts.put(application.getStage(),
-                    counts.get(application.getStage()) + 1);
+        for (Job job : jobs) {
+
+            List<Application> jobApplications = new ArrayList<>();
+
+            for (Application application : applications) {
+
+                if (application.getJob().getId() == job.getId()) {
+                    jobApplications.add(application);
+                }
+            }
+
+            int total = jobApplications.size();
+
+            if (total == 0) {
+                continue;
+            }
+
+            System.out.println("\nJob ID: " + job.getId());
+            System.out.println("Job Title: " + job.getTitle());
+            System.out.println("Total Applications: " + total);
+
+            for (Application.Stage stage : Application.Stage.values()) {
+
+                int count = 0;
+
+                for (Application application : jobApplications) {
+
+                    if (application.getStagesReached().contains(stage)) {
+                        count++;
+                    }
+                }
+
+                double percentage = (count * 100.0) / total;
+
+                System.out.printf(
+                        "%-12s : %d applications (%.2f%%)%n",
+                        stage, count, percentage);
+            }
+
+            System.out.println("---------------------------------------------");
         }
 
-        System.out.println("\n--- Hiring Funnel Report ---");
-
-        for (Map.Entry<Application.Stage, Integer> entry
-                : counts.entrySet()) {
-            System.out.println(entry.getKey() + ": " + entry.getValue());
-        }
-
-        System.out.println("Total applications: " + applications.size());
+        System.out.println(
+                "\nPercentages represent applications that reached each stage.");
     }
 
     public void closeJob(int jobId)
             throws InvalidApplicationException {
 
         for (Job job : jobs) {
+
             if (job.getId() == jobId) {
+
                 job.closeJob();
+
                 System.out.println("Job closed successfully.");
                 return;
             }
         }
 
-        throw new InvalidApplicationException("Job not found.");
+        throw new InvalidApplicationException(
+                "Job not found.");
     }
 }

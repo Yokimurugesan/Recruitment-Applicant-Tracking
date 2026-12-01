@@ -1,8 +1,6 @@
 
 package ats.model;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class Job {
     private int id;

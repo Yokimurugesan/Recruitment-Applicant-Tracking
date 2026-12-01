@@ -14,7 +14,7 @@ public class ATSApplication {
         Scanner scanner = new Scanner(System.in);
         RecruitmentService service = new RecruitmentService();
 
-        // Sample candidate for the live demonstration
+        // Sample candidate for live demonstration.
         service.registerCandidate(
                 new Candidate(1, "Anu", "anu@example.com",
                         "Java, SQL", "anu_resume.pdf"));
@@ -23,6 +23,7 @@ public class ATSApplication {
 
         try {
             while (running) {
+
                 System.out.println("\n==================================");
                 System.out.println(" RECRUITMENT APPLICANT TRACKING SYSTEM");
                 System.out.println("==================================");
@@ -36,20 +37,26 @@ public class ATSApplication {
                 System.out.println("8. Withdraw application");
                 System.out.println("9. Hiring funnel report");
                 System.out.println("10. Close a job");
+                System.out.println("11. Track application status");
                 System.out.println("0. Exit");
+
                 System.out.print("Enter choice: ");
 
                 int choice;
 
                 try {
-                    choice = Integer.parseInt(scanner.nextLine().trim());
+                    choice = Integer.parseInt(
+                            scanner.nextLine().trim());
+
                 } catch (NumberFormatException e) {
-                    System.out.println("Please enter a valid menu number.");
+                    System.out.println(
+                            "Please enter a valid menu number.");
                     continue;
                 }
 
                 try {
                     switch (choice) {
+
                         case 1:
                             service.showJobs();
                             break;
@@ -72,15 +79,17 @@ public class ATSApplication {
                             String resume = scanner.nextLine().trim();
 
                             if (name.isBlank() || email.isBlank()
-                                    || skills.isBlank() || resume.isBlank()) {
+                                    || skills.isBlank()
+                                    || resume.isBlank()) {
+
                                 System.out.println(
                                         "All fields are required.");
                                 break;
                             }
 
                             service.registerCandidate(
-                                    new Candidate(candidateId, name, email,
-                                            skills, resume));
+                                    new Candidate(candidateId, name,
+                                            email, skills, resume));
                             break;
 
                         case 3:
@@ -92,7 +101,9 @@ public class ATSApplication {
                             int applicantId = Integer.parseInt(
                                     scanner.nextLine().trim());
 
-                            System.out.print("Job ID (101, 102, 103): ");
+                            System.out.print(
+                                    "Job ID (101, 102, 103): ");
+
                             int jobId = Integer.parseInt(
                                     scanner.nextLine().trim());
 
@@ -112,6 +123,7 @@ public class ATSApplication {
                                     "Stages: SCREENING, INTERVIEW, OFFER, REJECTED");
 
                             System.out.print("New stage: ");
+
                             Application.Stage stage =
                                     Application.Stage.valueOf(
                                             scanner.nextLine().trim()
@@ -125,7 +137,9 @@ public class ATSApplication {
                             break;
 
                         case 8:
-                            System.out.print("Application ID to withdraw: ");
+                            System.out.print(
+                                    "Application ID to withdraw: ");
+
                             int withdrawId = Integer.parseInt(
                                     scanner.nextLine().trim());
 
@@ -138,35 +152,54 @@ public class ATSApplication {
 
                         case 10:
                             System.out.print("Job ID to close: ");
+
                             int closeId = Integer.parseInt(
                                     scanner.nextLine().trim());
 
                             service.closeJob(closeId);
                             break;
 
+                        // FR7: Track application status.
+                        case 11:
+                            System.out.print(
+                                    "Enter your Candidate ID: ");
+
+                            int trackingCandidateId =
+                                    Integer.parseInt(
+                                            scanner.nextLine().trim());
+
+                            service.showApplicationStatus(
+                                    trackingCandidateId);
+                            break;
+
                         case 0:
                             running = false;
-                            System.out.println("ATS application closed.");
+                            System.out.println(
+                                    "ATS application closed.");
                             break;
 
                         default:
-                            System.out.println("Invalid menu choice.");
+                            System.out.println(
+                                    "Invalid menu choice.");
                     }
 
                 } catch (InvalidApplicationException e) {
-                    System.out.println("Application error: "
-                            + e.getMessage());
+
+                    System.out.println(
+                            "Application error: " + e.getMessage());
 
                 } catch (IllegalArgumentException e) {
+
                     System.out.println(
                             "Invalid input or stage name. Please try again.");
 
                 } catch (Exception e) {
-                    System.out.println("Operation failed: "
-                            + e.getMessage());
-                }
 
+                    System.out.println(
+                            "Operation failed: " + e.getMessage());
+                }
             }
+
         } finally {
             scanner.close();
             System.out.println("Resources released.");
