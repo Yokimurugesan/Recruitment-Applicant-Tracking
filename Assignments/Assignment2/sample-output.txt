@@ -1,0 +1,31 @@
+﻿========== TASK 1: STUDENT STATISTICS ==========
+===== STUDENT STATISTICS =====
+Total Students: 10
+Passed Students: 6
+Highest Mark: 95.0
+Average Mark: 62.7
+
+========== TASK 2: OPTIONAL STUDENT SEARCH ==========
+Student Found: Kavin
+Student with ID 999 not found.
+
+========== TASK 3: STUDENT GRADE REPORT ==========
+======================================
+     STUDENT PERFORMANCE REPORT
+======================================
+Total Students: 10
+
+STUDENT GRADES
+--------------------------------------
+ID: 101 | Name: Arun   | Marks: 85.0 | Grade: B
+ID: 102 | Name: Priya  | Marks: 45.0 | Grade: F
+ID: 103 | Name: Kavin  | Marks: 72.0 | Grade: C
+ID: 104 | Name: Divya  | Marks: 38.0 | Grade: F
+ID: 105 | Name: Rahul  | Marks: 90.0 | Grade: A
+ID: 106 | Name: Meena  | Marks: 55.0 | Grade: E
+ID: 107 | Name: Vijay  | Marks: 30.0 | Grade: F
+ID: 108 | Name: Anu    | Marks: 68.0 | Grade: D
+ID: 109 | Name: Ravi   | Marks: 49.0 | Grade: F
+ID: 110 | Name: Nila   | Marks: 95.0 | Grade: A
+======================================
+
