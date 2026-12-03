@@ -2,7 +2,7 @@
 
 ## Project Description
 
-The Student Record Application is a simple Java console-based program used to manage student records.
+The Student Record Application manages student academic records efficiently using Java.
 
 ## Features
 
