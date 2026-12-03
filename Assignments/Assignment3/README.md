@@ -1,21 +1,33 @@
-
 # Student Record Application
 
-## Description
+## Project Description
 
-A Java application for managing and displaying student academic records and information. 
+The Student Record Application is a simple Java console-based program used to manage student records.
 
 ## Features
 
-- Add student records
-- Display student records
-- Count total students
+- Add student records.
+- View all registered students.
+- Display the total number of students.
+- Exit the application.
 
-## Technologies
+## Technologies Used
 
 - Java
-- Git
-- GitHub
+- ArrayList
+- Scanner
+- Switch statement
+- Git and GitHub
+
+## Project Structure
+
+```text
+Assignment3/
+├── src/
+│   └── StudentRecordApp.java
+├── README.md
+└── .gitignore
+```
 
 ## How to Run
 
@@ -31,12 +43,6 @@ Run:
 java -cp out StudentRecordApp
 ```
 
-## Git Workflow
+## Purpose
 
-This project demonstrates:
-
-- Git repository management
-- Feature branch creation
-- Commits and branch merging
-- Merge conflict resolution
-- Remote push and pull operations
+This project demonstrates basic Java programming and Git version-control workflows, including branching, merging, conflict resolution, pushing, and pulling changes.

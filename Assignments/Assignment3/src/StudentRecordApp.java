@@ -1,26 +1,67 @@
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Scanner;
 
 public class StudentRecordApp {
 
     public static void main(String[] args) {
 
-        List<String> students = new ArrayList<>();
+        Scanner scanner = new Scanner(System.in);
+        ArrayList<String> students = new ArrayList<>();
 
-        students.add("Arun");
-        students.add("Priya");
-        students.add("Kavin");
+        int choice;
 
-        System.out.println("===== STUDENT RECORD APPLICATION =====");
+        do {
+            System.out.println("\n===== STUDENT RECORD APPLICATION =====");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. View Student Count");
+            System.out.println("0. Exit");
+            System.out.print("Enter your choice: ");
 
-        System.out.println("Student Records:");
+            choice = scanner.nextInt();
+            scanner.nextLine();
 
-        for (String student : students) {
-            System.out.println(student);
-        }
+            switch (choice) {
 
-        System.out.println("Total Students: " + students.size());
-        System.out.println("Student count feature implemented successfully.");
+                case 1:
+                    System.out.print("Enter student name: ");
+                    String name = scanner.nextLine();
+
+                    if (name.isBlank()) {
+                        System.out.println("Student name cannot be empty.");
+                    } else {
+                        students.add(name);
+                        System.out.println("Student added successfully.");
+                    }
+                    break;
+
+                case 2:
+                    if (students.isEmpty()) {
+                        System.out.println("No student records found.");
+                    } else {
+                        System.out.println("\nStudent Records:");
+
+                        for (int i = 0; i < students.size(); i++) {
+                            System.out.println((i + 1) + ". " + students.get(i));
+                        }
+                    }
+                    break;
+
+                case 3:
+                    System.out.println("Total Students: " + students.size());
+                    break;
+
+                case 0:
+                    System.out.println("Exiting application.");
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+
+        } while (choice != 0);
+
+        scanner.close();
     }
 }
