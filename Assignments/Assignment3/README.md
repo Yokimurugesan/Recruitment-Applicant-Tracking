@@ -3,7 +3,7 @@
 
 ## Description
 
-A Java application designed to manage student academic records.
+A Java application for managing and displaying student academic records and information. 
 
 ## Features
 
