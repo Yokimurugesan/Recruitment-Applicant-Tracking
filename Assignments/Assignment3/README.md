@@ -2,7 +2,7 @@
 
 ## Project Description
 
-The Student Record Application manages student academic records efficiently using Java.
+The Student Record Application is a Java-based system for managing, storing, displaying, and searching student records efficiently. 
 
 ## Features
 
