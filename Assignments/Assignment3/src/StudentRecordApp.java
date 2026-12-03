@@ -16,6 +16,7 @@ public class StudentRecordApp {
             System.out.println("1. Add Student");
             System.out.println("2. View Students");
             System.out.println("3. View Student Count");
+            System.out.println("4. Search Student");
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
@@ -50,6 +51,17 @@ public class StudentRecordApp {
 
                 case 3:
                     System.out.println("Total Students: " + students.size());
+                    break;
+
+                case 4:
+                    System.out.print("Enter student name to search: ");
+                    String searchName = scanner.nextLine();
+
+                    if (students.contains(searchName)) {
+                        System.out.println("Student found: " + searchName);
+                    } else {
+                        System.out.println("Student not found.");
+                    }
                     break;
 
                 case 0:
