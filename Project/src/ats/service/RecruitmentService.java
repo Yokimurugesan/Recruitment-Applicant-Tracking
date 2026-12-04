@@ -1,4 +1,3 @@
-
 package ats.service;
 
 import ats.model.*;
@@ -6,6 +5,7 @@ import ats.exception.InvalidApplicationException;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.concurrent.CompletableFuture;
 
 public class RecruitmentService {
 
@@ -328,5 +328,36 @@ public class RecruitmentService {
         job.closeJob();
 
         System.out.println("Job closed successfully.");
+    }
+
+    // Day16: Parallel job availability check using CompletableFuture.
+    public void checkJobAvailabilityAsync() {
+
+        System.out.println("\n--- Parallel Job Availability Check ---");
+
+        List<CompletableFuture<String>> checks = jobs.stream()
+                .map(job -> CompletableFuture.supplyAsync(() -> {
+
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new RuntimeException(e);
+                    }
+
+                    String status = job.isOpen()
+                            ? "Available"
+                            : "Closed";
+
+                    return job.getTitle() + " : " + status;
+                }))
+                .collect(Collectors.toList());
+
+        CompletableFuture.allOf(
+                checks.toArray(new CompletableFuture[0])
+        ).thenRun(() -> {
+            checks.forEach(check ->
+                    System.out.println(check.join()));
+        }).join();
     }
 }

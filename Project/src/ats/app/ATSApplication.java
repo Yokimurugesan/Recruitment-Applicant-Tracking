@@ -38,6 +38,7 @@ public class ATSApplication {
                 System.out.println("9. Hiring funnel report");
                 System.out.println("10. Close a job");
                 System.out.println("11. Track application status");
+                System.out.println("12. Check job availability (parallel)");
                 System.out.println("0. Exit");
 
                 System.out.print("Enter choice: ");
@@ -171,6 +172,10 @@ public class ATSApplication {
                             service.showApplicationStatus(
                                     trackingCandidateId);
                             break;
+
+                        case 12:
+                           service.checkJobAvailabilityAsync();
+                           break;
 
                         case 0:
                             running = false;
