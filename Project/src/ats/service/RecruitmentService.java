@@ -1,3 +1,4 @@
+
 package ats.service;
 
 import ats.model.*;
@@ -148,6 +149,7 @@ public class RecruitmentService {
     }
 
     // Candidate-specific application status tracking.
+    // Day17: Uses ApplicationStatus record.
     public void showApplicationStatus(int candidateId) {
 
         Optional<Candidate> candidate =
@@ -176,17 +178,29 @@ public class RecruitmentService {
 
         for (Application application : candidateApplications) {
 
+            // Create immutable status record.
+            ApplicationStatus status = new ApplicationStatus(
+                    application.getId(),
+                    application.getCandidate().getName(),
+                    application.getJob().getTitle(),
+                    application.getStage(),
+                    application.getAppliedDate()
+            );
+
             System.out.println("Application ID: "
-                    + application.getId());
+                    + status.applicationId());
+
+            System.out.println("Candidate: "
+                    + status.candidateName());
 
             System.out.println("Job: "
-                    + application.getJob().getTitle());
+                    + status.jobTitle());
 
             System.out.println("Current Stage: "
-                    + application.getStage());
+                    + status.currentStage());
 
             System.out.println("Applied Date: "
-                    + application.getAppliedDate());
+                    + status.appliedDate());
 
             System.out.println("------------------------------");
         }
