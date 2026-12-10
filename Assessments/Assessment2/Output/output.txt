@@ -1,0 +1,479 @@
+
+============================================================
+PART 1: DATABASE AND TABLE CREATION
+============================================================
+
+1. CREATE DATABASE
+------------------
+SQL:
+CREATE DATABASE IF NOT EXISTS online_course_db;
+USE online_course_db;
+
+Expected result:
+- Database online_course_db is created if it does not already exist.
+- The active database becomes online_course_db.
+- MySQL displays a success message such as "Query OK".
+
+2. CREATE TABLE Student
+-----------------------
+SQL creates these columns:
+student_id     INT PRIMARY KEY
+student_name   VARCHAR(100) NOT NULL
+department     VARCHAR(50) NOT NULL
+email          VARCHAR(100) UNIQUE NOT NULL
+admission_date DATE NOT NULL
+
+Expected result:
+- Student table is created successfully.
+
+3. CREATE TABLE Course
+----------------------
+Columns:
+course_id   INT PRIMARY KEY
+course_name VARCHAR(100) NOT NULL
+category    VARCHAR(50) NOT NULL
+course_fee  DECIMAL(10,2) NOT NULL
+CHECK (course_fee >= 0)
+
+
+Expected result:
+- Course table is created successfully.
+
+4. CREATE TABLE Enrollment
+---------------------------
+Columns:
+enrollment_id   INT PRIMARY KEY
+student_id      INT NOT NULL
+course_id       INT NOT NULL
+enrollment_date DATE NOT NULL
+status          VARCHAR(20) NOT NULL
+
+Constraints:
+- fk_enrollment_student references Student(student_id).
+- fk_enrollment_course references Course(course_id).
+- CHECK permits only Enrolled, Completed, or Cancelled.
+
+Expected result:
+- Enrollment table is created successfully.
+
+5. CREATE TABLE Payment
+------------------------
+Columns:
+payment_id     INT PRIMARY KEY
+enrollment_id  INT NOT NULL
+amount         DECIMAL(10,2) NOT NULL
+payment_date   DATE
+payment_status VARCHAR(20) NOT NULL
+
+Constraints:
+- fk_payment_enrollment references Enrollment(enrollment_id).
+- CHECK (amount >= 0).
+- CHECK permits Pending, Successful, or Failed.
+
+Expected result:
+- Payment table is created successfully.
+
+Relationship summary:
+- One Student can have many Enrollment records.
+- One Course can have many Enrollment records.
+- Enrollment connects Student and Course.
+- One Enrollment can have multiple Payment records under the current schema.
+
+============================================================
+PART 2: INSERTING SAMPLE DATA
+============================================================
+
+6. INSERT STUDENTS
+------------------
+10 student records are inserted into Student.
+
+Expected result:
+Query OK, 10 rows affected.
+
+7. INSERT COURSES
+-----------------
+5 course records are inserted into Course.
+
+Expected result:
+Query OK, 5 rows affected.
+
+8. INSERT ENROLLMENTS
+---------------------
+15 enrollment records are inserted into Enrollment.
+
+Expected result:
+Query OK, 15 rows affected.
+
+9. INSERT PAYMENTS
+------------------
+15 payment records are inserted into Payment.
+
+Expected result:
+Query OK, 15 rows affected.
+
+Total inserted records:
+- Student:    10
+- Course:      5
+- Enrollment: 15
+- Payment:    15
+- TOTAL:      45 records
+
+
+============================================================
+PART 3: SQL QUERY TASKS AND EXPECTED OUTPUTS
+============================================================
+
+TASK 3: DISPLAY STUDENTS FROM THE CSE DEPARTMENT
+-------------------------------------------------
+SQL:
+SELECT *
+FROM Student
+WHERE department = 'CSE';
+
+
+Expected output (3 rows):
+
++------------+--------------+------------+-----------------+----------------+
+| student_id | student_name | department | email           | admission_date |
++------------+--------------+------------+-----------------+----------------+
+| 101        | Arun         | CSE        | arun@gmail.com  | 2026-06-10     |
+| 104        | Divya        | CSE        | divya@gmail.com | 2026-06-13     |
+| 108        | Meena        | CSE        | meena@gmail.com | 2026-06-17     |
++------------+--------------+------------+-----------------+----------------+
+
+TASK 4: DISPLAY COURSES WITH FEES BETWEEN 5000 AND 20000
+--------------------------------------------------------
+SQL:
+SELECT *
+FROM Course
+WHERE course_fee BETWEEN 5000 AND 20000;
+
+Expected output (5 rows):
+
++-----------+----------------------+-------------+------------+
+| course_id | course_name          | category    | course_fee |
++-----------+----------------------+-------------+------------+
+| 201       | Java Programming     | Programming | 8000.00    |
+| 202       | Python Programming    | Programming | 6000.00    |
+| 203       | Database Management   | Database    | 5000.00    |
+| 204       | Machine Learning      | AI          | 15000.00   |
+| 205       | Web Development       | Development | 12000.00   |
++-----------+----------------------+-------------+------------+
+
+TASK 5: STUDENTS ENROLLED IN MORE THAN ONE COURSE
+-------------------------------------------------
+SQL:
+SELECT
+    s.student_id,
+    s.student_name,
+    COUNT(e.enrollment_id) AS total_courses
+FROM Student s
+INNER JOIN Enrollment e
+    ON s.student_id = e.student_id
+GROUP BY s.student_id, s.student_name
+HAVING COUNT(e.enrollment_id) > 1;
+
+Expected output (5 rows):
+
++------------+--------------+--------------+
+| student_id | student_name | total_courses|
++------------+--------------+--------------+
+| 101        | Arun         | 2            |
+| 102        | Priya        | 2            |
+| 104        | Divya        | 2            |
+| 107        | Vijay        | 2            |
+| 110        | Nithya       | 2            |
++------------+--------------+--------------+
+
+
+
+TASK 6: DISPLAY ALL STUDENTS INCLUDING STUDENTS WITHOUT ENROLLMENTS
+--------------------------------------------------------------------
+SQL:
+SELECT
+    s.student_id,
+    s.student_name,
+    e.enrollment_id,
+    e.course_id
+FROM Student s
+LEFT JOIN Enrollment e
+    ON s.student_id = e.student_id;
+
+
+Expected output (15 rows):
+
++------------+--------------+---------------+-----------+
+| student_id | student_name | enrollment_id | course_id |
++------------+--------------+---------------+-----------+
+| 101        | Arun         | 301           | 201       |
+| 101        | Arun         | 302           | 203       |
+| 102        | Priya        | 303           | 202       |
+| 102        | Priya        | 304           | 204       |
+| 103        | Kavin        | 305           | 201       |
+| 104        | Divya        | 306           | 203       |
+| 104        | Divya        | 307           | 205       |
+| 105        | Rahul        | 308           | 204       |
+| 106        | Anitha       | 309           | 202       |
+| 107        | Vijay        | 310           | 201       |
+| 107        | Vijay        | 311           | 205       |
+| 108        | Meena        | 312           | 203       |
+| 109        | Sanjay       | 313           | 204       |
+| 110        | Nithya       | 314           | 201       |
+| 110        | Nithya       | 315           | 205       |
++------------+--------------+---------------+-----------+
+
+
+TASK 7: DISPLAY COURSE-WISE ENROLLMENT COUNT
+--------------------------------------------
+SQL:
+SELECT
+    c.course_id,
+    c.course_name,
+    COUNT(e.enrollment_id) AS total_enrollments
+FROM Course c
+LEFT JOIN Enrollment e
+    ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name;
+
+
+Expected output (5 rows):
+
++-----------+----------------------+-------------------+
+| course_id | course_name          | total_enrollments |
++-----------+----------------------+-------------------+
+| 201       | Java Programming     | 4                 |
+| 202       | Python Programming    | 2                 |
+| 203       | Database Management   | 3                 |
+| 204       | Machine Learning      | 3                 |
+| 205       | Web Development       | 3                 |
++-----------+----------------------+-------------------+
+
+TASK 8: DISPLAY COURSES WITH MORE THAN 3 ENROLLMENTS
+----------------------------------------------------
+SQL:
+SELECT
+    c.course_id,
+    c.course_name,
+    COUNT(e.enrollment_id) AS total_enrollments
+FROM Course c
+INNER JOIN Enrollment e
+    ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+HAVING COUNT(e.enrollment_id) > 3;
+
+Expected output (1 row):
+
++-----------+----------------------+-------------------+
+| course_id | course_name          | total_enrollments |
++-----------+----------------------+-------------------+
+| 201       | Java Programming     | 4                 |
++-----------+----------------------+-------------------+
+
+TASK 9: CALCULATE TOTAL SUCCESSFUL PAYMENT REVENUE
+---------------------------------------------------
+SQL:
+SELECT
+    SUM(amount) AS total_successful_revenue
+FROM Payment
+WHERE payment_status = 'Successful';
+
+Calculation:
+8000 + 6000 + 5000 + 6000 + 8000 + 15000 + 12000 = 60000
+
+Expected output:
+
++--------------------------+
+| total_successful_revenue |
++--------------------------+
+| 60000.00                 |
++--------------------------+
+
+TASK 10: CREATE AND DISPLAY A VIEW
+----------------------------------
+SQL:
+CREATE OR REPLACE VIEW StudentCoursePaymentView AS
+SELECT
+    s.student_id,
+    s.student_name,
+    c.course_name,
+    e.enrollment_date,
+    p.payment_status
+FROM Student s
+INNER JOIN Enrollment e
+    ON s.student_id = e.student_id
+INNER JOIN Course c
+    ON e.course_id = c.course_id
+LEFT JOIN Payment p
+    ON e.enrollment_id = p.enrollment_id;
+
+SELECT * FROM StudentCoursePaymentView;
+
+Expected result of CREATE VIEW:
+- View StudentCoursePaymentView is created successfully.
+
+Expected output of SELECT * (15 rows):
+
++------------+--------------+----------------------+-----------------+----------------+
+| student_id | student_name | course_name          | enrollment_date | payment_status |
++------------+--------------+----------------------+-----------------+----------------+
+| 101        | Arun         | Java Programming     | 2026-07-01      | Successful     |
+| 101        | Arun         | Database Management   | 2026-07-02      | Pending        |
+| 102        | Priya        | Python Programming    | 2026-07-03      | Successful     |
+| 102        | Priya        | Machine Learning      | 2026-07-04      | Pending        |
+| 103        | Kavin        | Java Programming     | 2026-07-05      | Failed         |
+| 104        | Divya        | Database Management   | 2026-07-06      | Successful     |
+| 104        | Divya        | Web Development       | 2026-07-07      | Pending        |
+| 105        | Rahul        | Machine Learning      | 2026-07-08      | Pending        |
+| 106        | Anitha       | Python Programming    | 2026-07-09      | Successful     |
+| 107        | Vijay        | Java Programming     | 2026-07-10      | Successful     |
+| 107        | Vijay        | Web Development       | 2026-07-11      | Pending        |
+| 108        | Meena        | Database Management   | 2026-07-12      | Failed         |
+| 109        | Sanjay       | Machine Learning      | 2026-07-13      | Successful     |
+| 110        | Nithya       | Java Programming     | 2026-07-14      | Pending        |
+| 110        | Nithya       | Web Development       | 2026-07-15      | Successful     |
++------------+--------------+----------------------+-----------------+----------------+
+
+TASK 11: CREATE AND VERIFY AN INDEX
+-----------------------------------
+SQL:
+CREATE INDEX idx_enrollment_student_id
+ON Enrollment(student_id);
+
+SHOW INDEX FROM Enrollment;
+
+Expected result:
+- The index creation statement succeeds if an index with that name does not already exist.
+- SHOW INDEX displays the table's indexes, including idx_enrollment_student_id if it was created.
+- MySQL/InnoDB may already have an index supporting a foreign key. Check SHOW INDEX before creating a duplicate index. If the script is run again, CREATE INDEX may report that the index name already exists.
+
+TASK 12A: DEMONSTRATE COMMIT
+----------------------------
+SQL:
+START TRANSACTION;
+
+INSERT INTO Student
+(student_id, student_name, department, email, admission_date)
+VALUES
+(111, 'Test Student', 'TEST', 'teststudent@gmail.com', '2026-07-20');
+
+COMMIT;
+
+SELECT *
+FROM Student
+WHERE student_id = 111;
+
+Expected output of INSERT:
+Query OK, 1 row affected.
+
+Expected output of SELECT:
+
++------------+--------------+------------+------------------------+----------------+
+| student_id | student_name | department | email                  | admission_date |
++------------+--------------+------------+------------------------+----------------+
+| 111        | Test Student | TEST       | teststudent@gmail.com  | 2026-07-20     |
++------------+--------------+------------+------------------------+----------------+
+
+TASK 12B: DEMONSTRATE ROLLBACK
+------------------------------
+SQL:
+START TRANSACTION;
+
+UPDATE Student
+SET department = 'ROLLBACK_TEST'
+WHERE student_id = 111;
+
+SELECT *
+FROM Student
+WHERE student_id = 111;
+
+ROLLBACK;
+
+SELECT *
+FROM Student
+WHERE student_id = 111;
+
+DELETE FROM Student
+WHERE student_id = 111;
+
+Expected output of UPDATE:
+Query OK, 1 row affected.
+
+Expected output of first SELECT (before ROLLBACK):
+
++------------+--------------+------------+------------------------+----------------+
+| student_id | student_name | department | email                  | admission_date |
++------------+--------------+------------+------------------------+----------------+
+| 111        | Test Student | ROLLBACK_TEST | teststudent@gmail.com | 2026-07-20 |
++------------+--------------+------------+------------------------+----------------+
+
+Expected output of second SELECT (after ROLLBACK):
+
++------------+--------------+------------+------------------------+----------------+
+| student_id | student_name | department | email                  | admission_date |
++------------+--------------+------------+------------------------+----------------+
+| 111        | Test Student | TEST       | teststudent@gmail.com  | 2026-07-20     |
++------------+--------------+------------+------------------------+----------------+
+
+Expected output of final DELETE:
+Query OK, 1 row affected.
+
+After cleanup, student_id 111 is removed.
+
+TASK 13: DISPLAY STUDENTS WITH INCOMPLETE PAYMENTS
+--------------------------------------------------
+SQL:
+SELECT
+    s.student_id,
+    s.student_name,
+    e.enrollment_id,
+    p.payment_status
+FROM Student s
+INNER JOIN Enrollment e
+    ON s.student_id = e.student_id
+LEFT JOIN Payment p
+    ON e.enrollment_id = p.enrollment_id
+WHERE p.payment_status IS NULL
+   OR p.payment_status IN ('Pending', 'Failed');
+
+
+Expected output (8 rows):
+
++------------+--------------+---------------+----------------+
+| student_id | student_name | enrollment_id | payment_status |
++------------+--------------+---------------+----------------+
+| 101        | Arun         | 302           | Pending        |
+| 102        | Priya        | 304           | Pending        |
+| 103        | Kavin        | 305           | Failed         |
+| 104        | Divya        | 307           | Pending        |
+| 105        | Rahul        | 308           | Pending        |
+| 107        | Vijay        | 311           | Pending        |
+| 108        | Meena        | 312           | Failed         |
+| 110        | Nithya       | 314           | Pending        |
++------------+--------------+---------------+----------------+
+
+
+============================================================
+FINAL DATA SUMMARY
+============================================================
+
+Before Task 12's test insert:
+Student rows:    10
+Course rows:      5
+Enrollment rows: 15
+Payment rows:    15
+
+After Task 12A COMMIT:
+Student rows:    11 (includes Test Student, ID 111)
+
+After Task 12B ROLLBACK:
+Student ID 111 still exists with department TEST because its INSERT was committed earlier.
+
+After the final DELETE cleanup:
+Student rows:    10
+Course rows:      5
+Enrollment rows: 15
+Payment rows:    15
+
+Total final records across the four original tables: 45
+
+
