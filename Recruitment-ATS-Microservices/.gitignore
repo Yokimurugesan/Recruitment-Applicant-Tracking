@@ -1,0 +1,23 @@
+# IntelliJ IDEA
+.idea/
+**/.idea/
+
+# Maven build output
+**/target/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+application-local.properties
+application-secrets.properties
+
+# JVM crash and diagnostic logs
+*.log
+hs_err_pid*
+replay_pid*
+
+# Operating system files
+.DS_Store
+Thumbs.db
