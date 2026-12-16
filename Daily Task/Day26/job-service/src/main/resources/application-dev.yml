@@ -1,0 +1,20 @@
+﻿
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ats_job_db
+    username: ${DB_USERNAME:job_service_user}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+job:
+  service:
+    name: Job Service - Development
+    version: 1.0-DEV
+    welcome-message: Welcome to Development Job Portal

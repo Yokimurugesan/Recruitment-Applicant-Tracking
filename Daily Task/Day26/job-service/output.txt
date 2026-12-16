@@ -1,0 +1,66 @@
+JOB SERVICE – EXECUTION OUTPUT
+
+Project: Recruitment ATS Microservices
+Service: Job Service
+Port: 8080
+Database: ats_job_db
+
+1. BUILD
+Command: mvn clean compile
+Result: BUILD SUCCESS
+
+2. CREATE JOB
+Method: POST
+Endpoint: /api/jobs
+Result: Job created successfully.
+Sample Job ID: 1
+
+3. GET ALL JOBS
+Method: GET
+Endpoint: /api/jobs
+Result: Job records retrieved successfully.
+
+4. GET JOB BY ID
+Method: GET
+Endpoint: /api/jobs/1
+Result:
+ID: 1
+Title: Java Backend Developer
+Location: Bangalore
+Employment Type: FULL_TIME
+Salary Min: 400000
+Salary Max: 800000
+Status: OPEN
+
+5. UPDATE JOB
+Method: PUT
+Endpoint: /api/jobs/1
+Result:
+Title: Senior Java Backend Developer
+Location: Chennai
+Salary Min: 600000
+Salary Max: 1200000
+Status: OPEN
+Updated successfully.
+
+6. DELETE JOB
+Method: DELETE
+Endpoint: /api/jobs/1
+Result: Delete request completed successfully.
+
+7. GET ALL JOBS AFTER DELETE
+Method: GET
+Endpoint: /api/jobs
+Result: Empty response after deletion.
+
+8. CUSTOM EXCEPTION HANDLING
+JobNotFoundException created.
+GlobalExceptionHandler created.
+Configured response: HTTP 404 Not Found for missing job IDs.
+Runtime verification of the 404 response is pending.
+
+FINAL STATUS:
+CRUD APIs implemented.
+PostgreSQL integration configured.
+Custom exception handling implemented.
+Maven compilation: BUILD SUCCESS.

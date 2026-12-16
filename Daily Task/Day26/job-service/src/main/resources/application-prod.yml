@@ -1,0 +1,5 @@
+﻿job:
+  service:
+    name: Job Service - Production
+    version: 1.0-PROD
+    welcome-message: Welcome to Production Job Portal

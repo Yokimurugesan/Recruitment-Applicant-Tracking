@@ -1,0 +1,21 @@
+﻿spring:
+  application:
+    name: job-service
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+job:
+  service:
+    name: Job Service
+    version: 1.0
+    welcome-message: Welcome to our Job Portal
